@@ -70,6 +70,7 @@ jobs:
     timeout-minutes: 30
     env:
       IMAJ: system-images;android-35;google_apis;x86_64
+      ANDROID_AVD_HOME: /home/runner/avd
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -86,10 +87,11 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           B="$ANDROID_HOME/cmdline-tools/latest/bin"
           (yes || true) | "$B/sdkmanager" --install emulator platform-tools "$IMAJ" >/dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$B/avdmanager" create avd -f -n dene -k "$IMAJ" -d pixel_5 >/dev/null
           nohup "$ANDROID_HOME/emulator/emulator" -avd dene -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 4096 -cores 4 > "$RUNNER_TEMP/emu.log" 2>&1 &
           A="$ANDROID_HOME/platform-tools/adb"
-          timeout 60 "$A" wait-for-device
+          timeout 90 "$A" wait-for-device || { tail -40 "$RUNNER_TEMP/emu.log"; ls -la "$ANDROID_AVD_HOME"; exit 1; }
           for i in $(seq 1 90); do [[ "$("$A" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]] && break; sleep 3; done
           "$A" shell 'getprop sys.boot_completed; wm size 1600x720; wm density 280; settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0'
       - name: Oyna
