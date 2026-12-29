@@ -1,0 +1,22 @@
+// Girdi: klavye + fare, dokunmatik çubuk ve düğmeler, oyun kolu. Hepsi aynı eylem adlarına düşer.
+const KEY = { Space: 'zipla', ShiftLeft: 'kos', ControlLeft: 'yuvar', KeyC: 'yuvar', KeyE: 'etki', KeyQ: 'boyut', KeyF: 'ye', KeyV: 'gorunum', KeyB: 'insa', KeyR: 'don', KeyM: 'harita', KeyI: 'canta', Tab: 'canta', KeyK: 'yetenek', KeyJ: 'gunluk', KeyP: 'arkadas', KeyT: 'sohbet', Enter: 'sohbet', Escape: 'kapat', KeyG: 'ifade', BracketLeft: 'camL', BracketRight: 'camR', KeyX: 'sok' };
+for (let i = 1; i < 9; i++) KEY['Digit' + i] = 'yuva' + (i - 1);
+export class Input {
+  constructor(el) {
+    this.x = 0; this.y = 0; this.look = [0, 0]; this.down = {}; this.edge = {}; this.keys = {}; this.touch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window && innerWidth < 1100; this.sens = 1; this.lock = false; this.el = el; this.active = false; this.pinch = 0; this.wheel = 0; this.ptr = new Map(); this.st = { x: 0, y: 0 };
+    addEventListener('keydown', e => { if (this.typing(e)) return; if (e.code === 'Tab' || (this.active && ['Space', 'ArrowUp', 'ArrowDown'].includes(e.code))) e.preventDefault(); this.keys[e.code] = 1; const a = KEY[e.code]; if (a && !e.repeat) this.press(a); }); addEventListener('keyup', e => { this.keys[e.code] = 0; const a = KEY[e.code]; if (a) this.down[a] = 0; }); addEventListener('blur', () => { this.keys = {}; this.down = {}; });
+    el.addEventListener('mousedown', e => { if (!this.active || this.touch && e.sourceCapabilities?.firesTouchEvents) return; if (this.wantLock?.() && document.pointerLockElement !== el) { el.requestPointerLock?.()?.catch?.(() => {}); } if (e.button === 0) this.press('vur'); if (e.button === 2) this.press('nisan'); this.drag = e.button === 1 || !this.wantLock?.(); }); addEventListener('mouseup', e => { if (e.button === 0) this.down.vur = 0; if (e.button === 2) this.down.nisan = 0; this.drag = false; });
+    addEventListener('mousemove', e => { this.mx = e.clientX; this.my = e.clientY; if (!this.active) return; if (document.pointerLockElement === el || (e.buttons & 6)) { this.look[0] += e.movementX * .0026 * this.sens; this.look[1] += e.movementY * .0022 * this.sens; } }); el.addEventListener('contextmenu', e => e.preventDefault()); addEventListener('wheel', e => { if (this.active) this.wheel += Math.sign(e.deltaY); }, { passive: true }); document.addEventListener('pointerlockchange', () => { this.lock = document.pointerLockElement === el; if (!this.lock) { this.down.vur = 0; this.onUnlock?.(); } });
+    el.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch' || !this.active) return; this.touch = true; this.ptr.set(e.pointerId, [e.clientX, e.clientY]); }); addEventListener('pointermove', e => { const p = this.ptr.get(e.pointerId); if (!p) return; if (this.ptr.size === 1) { this.look[0] += (e.clientX - p[0]) * .0062 * this.sens; this.look[1] += (e.clientY - p[1]) * .0052 * this.sens; } else { const [a, b] = [...this.ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); p[0] = e.clientX; p[1] = e.clientY; this.pinch += d - Math.hypot(a[0] - b[0], a[1] - b[1]); return; } p[0] = e.clientX; p[1] = e.clientY; }); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => this.ptr.delete(e.pointerId));
+  }
+  typing(e) { return /INPUT|TEXTAREA/.test(e.target?.tagName || ''); }
+  press(a) { this.down[a] = 1; this.edge[a] = 1; this.onAct?.(a); }
+  release(a) { this.down[a] = 0; }
+  hit(a) { if (this.edge[a]) { this.edge[a] = 0; return true; } return false; }
+  poll() {
+    const k = this.keys; let x = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), y = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0); x += this.st.x; y += this.st.y;
+    const gp = navigator.getGamepads?.()[0]; if (gp) { const d = v => Math.abs(v) < .16 ? 0 : v; x += d(gp.axes[0] || 0); y -= d(gp.axes[1] || 0); this.look[0] += d(gp.axes[2] || 0) * .045 * this.sens; this.look[1] += d(gp.axes[3] || 0) * .032 * this.sens; const M = ['zipla', 'yuvar', 'etki', 'boyut', 'ye', 'vur', 'nisan', 'vur', 'canta', 'harita', 'kos', 'gorunum']; this.gp ||= []; gp.buttons.forEach((b, i) => { const a = M[i]; if (!a) return; if (b.pressed && !this.gp[i]) this.press(a); if (!b.pressed && this.gp[i]) this.release(a); this.gp[i] = b.pressed; }); }
+    const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } this.x = this.active ? x : 0; this.y = this.active ? y : 0;
+  }
+  flush() { this.edge = {}; this.look[0] = this.look[1] = 0; this.wheel = 0; this.pinch = 0; }
+}

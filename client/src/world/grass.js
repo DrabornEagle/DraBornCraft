@@ -24,5 +24,6 @@ export class Grass {
       fragmentShader: `varying vec3 vC,vW,vN;varying float vT;uniform vec3 uHs,uHg,uSunCol;uniform float uSI,uHI,uNight;${FOG_PARS}void main(){vec3 n=normalize(vN);float d=max(dot(n,uSunDir),0.)*.85+.15;vec3 v=normalize(vW-cameraPosition);float tr=pow(max(dot(v,uSunDir),0.),5.)*vT*(1.-uNight);float ao=mix(.38,1.,vT);vec3 c=vC*(uSunCol*uSI*d*.3+mix(uHg,uHs,n.y*.5+.5)*uHI*.36)*ao;c+=vC*uSunCol*tr*1.5;gl_FragColor=vec4(dbcFog(c,vW),1.);}` });
     this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.scene.add(this.mesh); this.n = n;
   }
+  setPush(g) { const L = this.u.uPush.value, P = g.player; let i = 0; const put = (x, y, z, r) => { if (i < 4) L[i++].set(x, y, z, r); }; if (g.active && P && !g.ctx) { put(P.x, P.y, P.z, 1.05); if (g.boss) put(g.boss.x, g.boss.root.position.y, g.boss.z, g.boss.r * 1.5); for (const r of g.rem.values()) put(r.x, r.y, r.z, 1); for (const m of g.mobs.values()) if (Math.abs(m.x - P.x) + Math.abs(m.z - P.z) < 26) put(m.x, m.y || 0, m.z, m.r * 1.5); } while (i < 4) L[i++].set(0, -999, 0, .01); }
   update(flatK, sizeK) { const e = this.eng; if (e.q.grass !== this.n) this.build(e.q.grass); this.u.uSI.value = e.sun.intensity; this.u.uHI.value = e.hemi.intensity; }
 }
