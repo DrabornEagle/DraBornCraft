@@ -34,7 +34,7 @@ vec3 dbcFog(vec3 col,vec3 wp){
 }`;
 
 // Kamera ile oyuncu arasına giren doğayı eriterek açar.
-const CUT = `if(uToCam.w>.01){vec3 cv=vWPos-uFocus;float al=dot(cv,uToCam.xyz);float pr=length(cv-uToCam.xyz*al);float cw=uToCam.w*(1.+max(al,0.)*.5*step(uToCam.w,1.));float k=smoothstep(cw,cw*.5,pr)*smoothstep(.5,1.6,al);if(k>.0&&h12(floor(gl_FragCoord.xy)+.5)<k*1.05)discard;}`;
+const CUT = `if(uToCam.w>.01){vec3 cv=vWPos-uFocus;float al=dot(cv,uToCam.xyz);float pr=length(cv-uToCam.xyz*al);float cw=uToCam.w*(1.+max(al,0.)*.5*step(uToCam.w,1.));float k=smoothstep(cw,cw*.5,pr)*smoothstep(.5,1.6,al);if(uToCam.w<1.)k=max(k,smoothstep(4.4,2.6,distance(vWPos,cameraPosition)));if(k>.0&&h12(floor(gl_FragCoord.xy)+.5)<k*1.05)discard;}`;
 // Standart bir three malzemesine DraBornCraft sisini ve ek kodu bağlar.
 export function patch(mat, o = {}) {
   const uni = o.uniforms || {};

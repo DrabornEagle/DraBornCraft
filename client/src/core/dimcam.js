@@ -5,7 +5,7 @@ const D = Math.PI / 180, wrap = a => { a = (a + Math.PI) % (2 * Math.PI); return
 export const MODES = {
   '3d': { fov: 60, H: 7.6, pitch: 14 * D, min: -28 * D, max: 72 * D, flat: 0 },
   '25d': { fov: 13, H: 17, pitch: 37 * D, min: 30 * D, max: 58 * D, flat: 0 },
-  '2d': { fov: 10, H: 13, pitch: 2.5 * D, min: 2.5 * D, max: 2.5 * D, flat: 1 }
+  '2d': { fov: 10, H: 11, pitch: 2.5 * D, min: 2.5 * D, max: 2.5 * D, flat: 1 }
 };
 export class DimCam {
   constructor() {
@@ -31,7 +31,7 @@ export class DimCam {
   addShake(v) { this.shake = Math.min(1.6, this.shake + v); }
   update(dt, target, aspect) {
     const M = MODES[this.mode]; if (this.t < 1) { this.t = Math.min(1, this.t + dt / this.dur); const k = ease(this.t), f = this.from; this.p.fov = Math.exp(lerp(Math.log(f.fov), Math.log(M.fov), k)); this.p.H = lerp(f.H, M.H, k); this.p.flat = lerp(f.flat, M.flat, k); this.yaw = lerp(f.yaw, this.tgt.yaw, k); this.pitch = lerp(f.pitch, this.tgt.pitch, k); }
-    this._bh += (this.bossH - this._bh) * Math.min(1, dt * 1.6); const portrait = aspect < 1 ? 1 / Math.max(.55, aspect) : 1, H = (this.p.H + this._bh) * this.zoom * Math.min(1.45, portrait), fov = this.p.fov + this.kick * 6; this.kick = Math.max(0, this.kick - dt * 2.5);
+    this._bh += (this.bossH + (this.bossX || 0) - this._bh) * Math.min(1, dt * 1.6); const portrait = aspect < 1 ? 1 / Math.max(.55, aspect) : 1, H = (this.p.H + this._bh) * this.zoom * Math.min(1.45, portrait), fov = this.p.fov + this.kick * 6; this.kick = Math.max(0, this.kick - dt * 2.5);
     let dist = H / (2 * Math.tan(fov * D / 2)); const s = 1 - Math.exp(-dt * (this.mode === '3d' ? 16 : 9)); this.focus.lerp(target, this.snap ? 1 : s); this.snap = false;
     const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch), sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), dir = this._d ||= new THREE.Vector3(); dir.set(sy * cp, sp, cy * cp); this.fwd.set(-sy, 0, -cy); this.right.set(cy, 0, -sy);
     const near3 = 1 - Math.min(1, Math.max(0, (dist - 9) / 18)); if (near3 > .5 && this.blockFn) { const d = this.blockFn(this.focus, dir, dist); this._bd = this._bd === undefined ? d : d < this._bd ? d : lerp(this._bd, d, Math.min(1, dt * 4)); dist = Math.min(dist, Math.max(1.1, this._bd)); } else this._bd = undefined;

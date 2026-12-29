@@ -1,5 +1,6 @@
 // Karakter kurulumu ve canlandırma: gövde, baş, saç, zırh, pelerin tek iskeleti paylaşır. Tüm hareketler kodla üretilir.
 import * as THREE from 'three';
+import { U } from '../core/shared.js';
 import { A } from '../core/assets.js';
 import { sculptMaterial } from '../core/sculptmat.js';
 import { eyeMaterial, eyeMesh } from '../core/eyes.js';
@@ -46,7 +47,7 @@ export class Avatar {
     if (this.act) { this.at += dt; const x = this.at / this.ad; if (x >= 1) { this.act = null; } else this[this.act]?.(x, b); }
     const cw = Math.min(1.25, sp * .13 + w.air * .5) * (1 - w.glide * .85), fl = Math.sin(t * 5.5) * .06 + Math.sin(t * 9.1) * .03; this.capeV = lerp(this.capeV, cw, Math.min(1, dt * 5)); if (b.cape1) { E(b.cape1, .1 + this.capeV * .62 + fl * (.4 + this.capeV), 0, S * .05 * r); E(b.cape2, .05 + this.capeV * .35 + fl * 1.4, 0, 0); E(b.cape3, .04 + this.capeV * .2 - fl * 1.8, 0, 0); }
     this.blink -= dt; const bl = this.blink < .13 ? Math.sin((.13 - Math.max(0, this.blink)) / .13 * Math.PI) : 0; if (this.blink < 0) this.blink = 1.6 + Math.random() * 3.4; const u = this.eyeM.userData.u; u.uBlink.value = Math.max(bl, w.dead); u.uLook.value.set(Math.sin(t * .7) * .3 * (1 - r), 0);
-    this.hurt = Math.max(0, this.hurt - dt * 4); this.tint(this.hurt);
+    this.hurt = Math.max(0, this.hurt - dt * 4); this.tint(this.hurt); const fk = U.uFlat.value; for (const k in this.parts) { const u = this.parts[k].material.userData.u; u.uRimK.value = .3 + fk * 2.4; u.uTint.value.setScalar(1 + fk * .35); }
   }
   // Saldırı ve iş hareketleri: x 0→1
   swing1(x, b) { const a = x < .28 ? x / .28 : 1, c = x < .28 ? 0 : Math.min(1, (x - .28) / .24), o = x > .6 ? (x - .6) / .4 : 0, e = 1 - (1 - c) ** 3, k = 1 - o * o; b['armU.R'].rotation.x = lerp(b['armU.R'].rotation.x, lerp(-2.7 * a, -.35, e), k); b['armU.R'].rotation.y = lerp(0, lerp(.35 * a, -.55, e), k); b['armU.R'].rotation.z = lerp(b['armU.R'].rotation.z, .1, k); b['armF.R'].rotation.x = lerp(b['armF.R'].rotation.x, lerp(-1.25, -.15, e), k); b.chest.rotation.y += lerp(-.5 * a, .6, e) * k; b.spine.rotation.x += lerp(-.12 * a, .3, e) * k; b['armU.L'].rotation.x = lerp(b['armU.L'].rotation.x, lerp(-.8, .5, e), k); }

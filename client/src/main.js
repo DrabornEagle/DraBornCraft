@@ -78,4 +78,4 @@ class App {
   beat() { if (!this.acc.user) return; this.acc.poll(this.game?.active ? this.room?.w : null).then(j => { this.launcher.net(); if (!this.game?.active && !this.launcher.e.right.contains(document.activeElement)) this.launcher.right(); const n = this.acc.reqs.length; if (n > (this.rq || 0)) { this.ui.toast('Yeni arkadaşlık isteği', 'iyi'); this.audio.sfx('bildir'); } this.rq = n; const b = document.querySelector('.mnu [data-a=arkadas]'); if (b) n ? b.dataset.n = n : delete b.dataset.n; }).catch(() => this.launcher.net()); }
   full(auto) { if (isApp) return; const d = document; if (auto && (!this.input.touch || d.fullscreenElement)) return; if (d.fullscreenElement) d.exitFullscreen?.(); else d.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.then(() => screen.orientation?.lock?.('landscape').catch(() => { })).catch(() => { }); }
 }
-const app = globalThis.app = new App(); app.boot();
+const app = globalThis.app = new App(); app.A = A; app.boot();

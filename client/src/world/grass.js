@@ -15,7 +15,7 @@ export class Grass {
       void main(){vec2 S=vec2(2.*uR);vec2 w=(aI.xy)*S;vec2 b=w+floor((uFocus.xz-w)/S+.5)*S;float d=distance(b,uFocus.xz)/uR;float bl=position.z;float h1=h12(b+bl*3.1),h2=h12(b*1.7+bl*5.+9.);b+=(vec2(h1,h2)-.5)*.5;
        vec4 b1=texture2D(uB1,bUv(b)),b2=texture2D(uB2,bUv(b)),ax=texture2D(uAux,bUv(b));float W[7];W[0]=b1.x;W[1]=b1.y;W[2]=b1.z;W[3]=b1.w;W[4]=b2.x;W[5]=b2.y;W[6]=b2.z;float dn=0.;vec3 lo=vec3(0.),hi=vec3(0.);for(int i=0;i<7;i++){dn+=W[i]*uDn[i];lo+=W[i]*uC[i*2];hi+=W[i]*uC[i*2+1];}
        float y=hAt(b);vec2 nq=(texture2D(uNrm,(b+1024.5)/2048.).rg*255.-128.)/127.;float ny=sqrt(max(0.,1.-dot(nq,nq)));float pt=vn2(b*.11)*.6+vn2(b*.45)*.4;dn*=smoothstep(.12,.45,pt+.12*W[0]);
-       float k=step(aI.z,dn)*smoothstep(1.,.72,d)*smoothstep(.55,.2,ax.r)*(1.-b2.a*.9)*smoothstep(.72,.84,ny)*smoothstep(1.3,2.2,y+b2.x*1.6)*uK;float H=(.32+.5*aI.w*aI.w+.3*pt)*k*(1.+W[4]*.4)*(.7+.6*h1);
+       float k=step(aI.z,dn)*smoothstep(1.,.72,d)*smoothstep(.55,.2,ax.r)*(1.-b2.a*.9)*smoothstep(.72,.84,ny)*smoothstep(1.3,2.2,y+b2.x*1.6)*uK;float H=(.2+.34*aI.w*aI.w+.2*pt)*mix(smoothstep(.4,3.6,distance(cameraPosition,vec3(b.x,y,b.y))),1.,uFlat)*k*(1.+W[4]*.4)*(.7+.6*h1);
        if(H<.03){gl_Position=vec4(0.,0.,-9.,1.);return;}
        float t=position.y;float an=h2*6.283;vec2 dir=vec2(cos(an),sin(an));vec3 p=vec3(b.x,y-.04,b.y);vec3 vd=normalize(cameraPosition-p);vec2 side=normalize(mix(vec2(-dir.y,dir.x),vec2(vd.z,-vd.x)*sign(dot(vec2(vd.z,-vd.x),vec2(-dir.y,dir.x))+.0001),.55));
        float g=vn2(b*.09-uWind.xz*uTime*.75);float bend=(.22+.35*h1)+g*(.35+uGust*.8);vec2 bd=dir*(.2+.3*h1)+uWind.xz*(g*(.5+uGust)+.05*sin(uTime*3.+h1*20.));
