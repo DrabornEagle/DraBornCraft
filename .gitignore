@@ -10,3 +10,4 @@ tools/cache/
 __pycache__/
 .wrangler/
 .dev.vars
+android-kare/

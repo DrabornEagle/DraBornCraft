@@ -23,7 +23,7 @@ export class Updater {
   }
   async active() { try { return await (await (await caches.open(META)).match('/aktif'))?.text(); } catch { return null; } }
   restart() { if (N) N.reload(); else location.reload(); }
-  apk() { return `https://github.com/${REPO}/releases/latest/download/DraBornCraft.apk`; }
+  apk() { return `https://raw.githubusercontent.com/${REPO}/HEAD/apk/DraBornCraft.apk`; }
   // --- Full HD doku paketi
   async hdState() { try { const c = await caches.open('dbc-fullhd'), r = await c.match('/pack.json'); return r ? await r.json() : null; } catch { return null; } }
   async hdInfo() { try { return await get(this.dev ? '/dist-packs/fullhd/pack.json' : HDURL + 'pack.json'); } catch { return null; } }

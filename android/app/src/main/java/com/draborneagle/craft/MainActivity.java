@@ -58,7 +58,7 @@ import java.util.regex.Pattern;
 
 /** Oyunu tam ekran açan ince kabuk: dosyaları yerelden sunar, güncellemeyi Patcher ile GitHub'dan kurar. */
 public class MainActivity extends Activity {
-    private static final String HOST = "appassets.androidplatform.net", BASE = "https://" + HOST + "/", DEPO = "https://raw.githubusercontent.com/DrabornEagle/DraBornCraft/HEAD/dist/", APK = "https://github.com/DrabornEagle/DraBornCraft/releases/latest/download/DraBornCraft.apk", KUR = "com.draborneagle.craft.KURULUM";
+    private static final String HOST = "appassets.androidplatform.net", BASE = "https://" + HOST + "/", DEPO = "https://raw.githubusercontent.com/DrabornEagle/DraBornCraft/HEAD/dist/", APK = "https://raw.githubusercontent.com/DrabornEagle/DraBornCraft/HEAD/apk/DraBornCraft.apk", KUR = "com.draborneagle.craft.KURULUM";
     private static final Pattern ARALIK = Pattern.compile("bytes=(\\d+)-(\\d*)");
     private static final int[] YON = {ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE, ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT, ActivityInfo.SCREEN_ORIENTATION_FULL_USER};
 

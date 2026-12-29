@@ -4,23 +4,20 @@
 
 <p align="center">
 <a href="https://www.draborneagle.com/DraBornCraft/"><img src="docs/gorsel/dugme-oyna.svg" width="46%" alt="Tarayıcıda oyna"></a>
-<a href="https://github.com/DrabornEagle/DraBornCraft/releases/latest/download/DraBornCraft.apk"><img src="docs/gorsel/dugme-apk.svg" width="46%" alt="Android APK indir"></a>
+<a href="https://raw.githubusercontent.com/DrabornEagle/DraBornCraft/HEAD/apk/DraBornCraft.apk"><img src="docs/gorsel/dugme-apk.svg" width="46%" alt="Android APK indir"></a>
 </p>
 
 <img src="docs/gorsel/ayrac.svg" width="100%" alt="">
 
 ## 🌀 Dünya tek boyutta durmuyor
 
-<table>
-<tr>
-<td width="50%"><img src="docs/gorsel/boyut.webp" width="100%" alt="Oyuncu dünyayı 3D, 2.5D ve 2D arasında dönüştürüyor"></td>
-<td width="50%"><img src="docs/gorsel/kharzul.webp" width="100%" alt="Dünya Yutan Kharzul çevreyi içine çekerek büyüyor"></td>
-</tr>
-<tr>
-<td><b>Boyut Kırma.</b> Prizmanı kullan, dünya 2D düzleme insin. Derinlik kaybolur; uçurumun ötesi yanına gelir, tek vuruş arka arkaya duran her şeye değer.</td>
-<td><b>Kharzul, Dünya Yutan.</b> Taşı, ağacı, toprağı içine çeker ve evre evre büyür. Büyüdükçe dünyayı 2D, 2.5D ve 3D arasında savurur.</td>
-</tr>
-</table>
+<img src="docs/gorsel/boyut.webp" width="100%" alt="Oyuncu dünyayı 3D, 2.5D ve 2D arasında dönüştürüyor">
+
+**Boyut Kırma.** Prizmanı kullan, dünya 2D düzleme insin. Derinlik kaybolur; uçurumun ötesi yanına gelir, tek vuruş arka arkaya duran her şeye değer.
+
+<img src="docs/gorsel/kharzul.webp" width="100%" alt="Dünya Yutan Kharzul çevreyi içine çekerek büyüyor">
+
+**Kharzul, Dünya Yutan.** Taşı, ağacı, toprağı içine çeker ve evre evre büyür. Büyüdükçe dünyayı 2D, 2.5D ve 3D arasında savurur.
 
 Ana görünümü sen seçersin: omuz üstünden **3D** ya da yukarıdan **2.5D**. Portalların ardındaki diyarlarda ve boss savaşlarında boyutu dünya seçer.
 
@@ -43,14 +40,11 @@ Her muhafızın kendi arenası, kendi saldırıları, kendi boyut oyunu ve kendi
 | 🗺️ **3D harita** | Döndür, yaklaştır, süz. Yol taşları, portallar, hazineler, yapıların ve arkadaşların üzerinde. |
 | 🪂 **Prizma Kanadı** | İlk muhafızın özünden kanadını yap, zirvelerden aşağı süzül. |
 
-<table>
-<tr>
-<td width="33%"><img src="docs/gorsel/launcher.webp" width="100%" alt="Launcher ekranı"></td>
-<td width="33%"><img src="docs/gorsel/karakter.webp" width="100%" alt="Karakter yaratma ekranı"></td>
-<td width="33%"><img src="docs/gorsel/harita.webp" width="100%" alt="Üç boyutlu dünya haritası"></td>
-</tr>
-<tr><td align="center"><b>Launcher</b></td><td align="center"><b>Karakter yaratma</b></td><td align="center"><b>3D harita</b></td></tr>
-</table>
+<p align="center">
+<img src="docs/gorsel/launcher.webp" width="100%" alt="Launcher ekranı">
+<img src="docs/gorsel/karakter.webp" width="49%" alt="Karakter yaratma ekranı">
+<img src="docs/gorsel/harita.webp" width="49%" alt="Üç boyutlu dünya haritası">
+</p>
 
 ## 🤝 Birlikte oyna
 
@@ -77,6 +71,7 @@ Bu depoya yeni sürüm girince launcher bunu görür, yalnızca değişen dosyal
 | `server/` | Hesap, arkadaş ve ortak dünya sunucusu (Cloudflare Workers) |
 | `android/` | Android kabuğu, güncelleyici ve imzalama ayarı |
 | `tools/` | Model, doku, dünya, müzik ve README görseli üreticileri |
+| `apk/` | İmzalı Android uygulaması |
 | `dist/`, `dist-packs/` | Yayındaki oyun dosyaları ve Full HD paketi (otomatik üretilir) |
 
 ```bash

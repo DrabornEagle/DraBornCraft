@@ -19,7 +19,7 @@ Yeni sürüm numarası için `version.json` içindeki `version` ile `client/src/
 
 ## APK
 
-Oyun güncellemesi için yeni APK gerekmez. Yalnız `android/` değişince ya da yeni sürüm sayfası istenince gerekir.
+Yayındaki dosya `apk/DraBornCraft.apk`. Oyun güncellemesi için yeni APK gerekmez, yalnız `android/` değişince gerekir.
 
 GitHub'ın imzalı APK üretmesi için bir kez şunlar eklenir (telefon tarayıcısında, depo sayfasında Settings, Secrets and variables, Actions, New repository secret):
 
@@ -30,7 +30,7 @@ GitHub'ın imzalı APK üretmesi için bir kez şunlar eklenir (telefon tarayıc
 | `DBC_KEY_ALIAS` | Anahtar adı |
 | `DBC_KEY_PASSWORD` | Anahtar şifresi |
 
-Sonra `version.json` içindeki `code` bir artırılır. "Android APK" akışı imzalı dosyayı o sürümün sayfasına koyar, launcher da yeni APK'yı oradan kurar.
+Sonra `version.json` içindeki `code` bir artırılır. "Android APK" akışı imzalı dosyayı `apk/` klasörüne yazar, launcher da yeni APK'yı oradan kurar.
 
 Anahtar kaybolursa kurulu uygulamalar güncellenemez. Yedeğini depo dışında sakla.
 
