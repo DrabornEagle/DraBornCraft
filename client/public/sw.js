@@ -11,6 +11,9 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     let p = u.pathname; if (p.endsWith('/')) p += 'index.html'; const key = u.origin + p, n = await active();
     if (n) { const r = await (await caches.open(n)).match(key); if (r) return part(e.request, r); }
+    if (e.request.headers.has('range')) { // parça isteğinde dosyanın tamamını al, sakla, istenen aralığı ver
+      const k = await caches.open(NET), o = await k.match(key); if (o) return part(e.request, o); try { const r = await fetch(key); if (r.status !== 200) return r; const c = r.clone(); e.waitUntil(k.put(key, c).catch(() => { })); return part(e.request, r); } catch { return Response.error(); }
+    }
     try { const r = await fetch(e.request); if (r.status === 200 && r.type === 'basic') { const c = r.clone(); e.waitUntil(caches.open(NET).then(k => k.put(key, c)).catch(() => { })); } return r; } catch (x) { const r = await (await caches.open(NET)).match(key); if (r) return part(e.request, r); throw x; }
   })());
 });

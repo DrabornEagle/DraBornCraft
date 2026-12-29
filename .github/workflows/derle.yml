@@ -1,0 +1,50 @@
+# Oyun kaynağı değişince testleri çalıştırır, dist/ klasörünü yeniden derler ve aynı dala yazar.
+# Launcher yeni sürümü buradaki dist/manifest.json dosyasından görür ve kendini günceller.
+name: Oyunu derle
+on:
+  push:
+    paths: ['client/**', 'haberler.json', 'version.json', 'tools/release/**', '.github/workflows/derle.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: derle-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  derle:
+    if: github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+        working-directory: client
+      - name: Derle
+        working-directory: client
+        run: |
+          set -euo pipefail
+          # Önce eski yapı damgasıyla derlenir. Sonuç aynıysa oyunda değişen bir şey yoktur ve yeni sürüm çıkmaz.
+          DBC_BUILD="$(node -p "require('../dist/manifest.json').build")" npm run build
+          if [[ -n "$(git status --porcelain -- ../dist ../dist-packs)" ]]; then
+            DBC_BUILD="$(date -u +%Y-%m-%dT%H:%M)" npm run build
+          fi
+      - name: Test et
+        run: npm test
+        working-directory: client
+      - name: Yayınla
+        run: |
+          set -euo pipefail
+          git add -A dist dist-packs
+          if git diff --cached --quiet; then echo 'Oyun dosyaları zaten güncel.' >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          surum="$(node -p "const m=require('./dist/manifest.json');'v'+m.version+' '+m.build")"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Yapı: $surum"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          echo "Launcher güncellemesi yayında: $surum" >> "$GITHUB_STEP_SUMMARY"

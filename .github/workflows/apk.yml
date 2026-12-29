@@ -1,0 +1,55 @@
+# Android uygulamasını dener ve derler. İmza anahtarı depo gizli değerlerine eklendiyse
+# imzalı DraBornCraft.apk dosyasını o sürümün GitHub sayfasına koyar.
+# Oyun güncellemeleri için gerekmez: onları launcher dist/ klasöründen kendisi indirir.
+name: Android APK
+on:
+  push:
+    paths: ['android/**', 'version.json', '.github/workflows/apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    if: github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANAHTAR: ${{ secrets.DBC_KEYSTORE_B64 }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - name: Birim testleri
+        working-directory: android
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
+      - name: İmzasız deneme derlemesi
+        if: env.ANAHTAR == ''
+        working-directory: android
+        run: |
+          ./gradlew --no-daemon :app:assembleDebug
+          echo '::notice::İmza anahtarı bu depoya eklenmemiş, imzalı APK üretilmedi. Adımlar DEVAM.md içinde.'
+      - name: İmzalı APK
+        if: env.ANAHTAR != ''
+        working-directory: android
+        env:
+          DBC_KEYSTORE_PASSWORD: ${{ secrets.DBC_KEYSTORE_PASSWORD }}
+          DBC_KEY_ALIAS: ${{ secrets.DBC_KEY_ALIAS }}
+          DBC_KEY_PASSWORD: ${{ secrets.DBC_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          export DBC_KEYSTORE="$RUNNER_TEMP/draborncraft.keystore"
+          trap 'rm -f "$DBC_KEYSTORE"' EXIT
+          printf '%s' "$ANAHTAR" | base64 -d > "$DBC_KEYSTORE"
+          ./gradlew --no-daemon :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/DraBornCraft.apk"
+      - name: Sürüm sayfasına ekle
+        if: env.ANAHTAR != ''
+        run: |
+          set -euo pipefail
+          surum="v$(node -p "require('./version.json').version")"
+          gh release view "$surum" >/dev/null 2>&1 || gh release create "$surum" --target "$GITHUB_SHA" --title "DraBornCraft $surum" --notes 'Android uygulaması. İndir, aç ve kur; oyun güncellemeleri launcher içinden gelir.'
+          gh release upload "$surum" "$RUNNER_TEMP/DraBornCraft.apk" --clobber

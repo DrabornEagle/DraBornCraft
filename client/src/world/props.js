@@ -58,7 +58,7 @@ function leafGeo(name, tile, quads, k = 1, seed = 1) {
 }
 export function leafMaterial(wind = 1) {
   const m = new THREE.MeshStandardMaterial({ map: A.leaf, alphaTest: .42, side: THREE.DoubleSide, roughness: .72 });
-  return patch(m, { key: 'leaf', cut: 1, uniforms: { uWk: { value: wind } }, vPars: 'attribute vec3 aLc;varying vec3 vLc;uniform float uWk;',
+  return patch(m, { key: 'leaf', cut: 1.9, uniforms: { uWk: { value: wind } }, vPars: 'attribute vec3 aLc;varying vec3 vLc;uniform float uWk;',
     vBegin: 'vLc=aLc;', vSkinned: `{vec3 ip=vec3(0.);
       #ifdef USE_INSTANCING
       ip=instanceMatrix[3].xyz;float hh=fract(sin(dot(ip.xz,vec2(12.98,78.23)))*4375.5);vLc*=.84+.34*hh;vLc=mix(vLc,vLc.grb*vec3(1.25,.95,.8),step(.88,hh)*.55);

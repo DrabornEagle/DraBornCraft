@@ -26,7 +26,7 @@ class App {
   }
   async boot() {
     const L = this.launcher; try {
-      L.status('Güncelleme denetleniyor', .03); const acc = this.session(); await this.upd.init(); const r = await this.upd.check(); if (r.state === 'yeni' && r.files.length) { await this.patch(r); return; } if (r.state === 'kabuk') { L.status('Yeni sürüm için uygulamayı güncelle', 1); L.e.play.disabled = false; L.e.play.firstChild.textContent = 'APK indir'; L.e.play.onclick = () => globalThis.DBC.apk(this.upd.apk()); return; } this.offline = r.state === 'cevrimdisi';
+      L.status('Güncelleme denetleniyor', .03); const acc = this.session(); await this.upd.init(); const r = await this.upd.check(); if (r.state === 'yeni' && r.files.length) { await this.patch(r); return; } if (r.state === 'kabuk') { L.status('Yeni sürüm için uygulamayı güncelle', 1); L.e.play.disabled = false; L.e.play.firstChild.textContent = 'APK indir'; L.e.play.onclick = () => { L.e.play.disabled = true; this.upd.onNat = (t, d) => { if (t === 'p') L.status('Uygulama iniyor', d[0] / d[1], `${MB(d[0])} / ${MB(d[1])} MB · ${MB(d[2])} MB/sn`); else { L.e.play.disabled = false; L.status(t === 'ok' ? 'Kurulum ekranını onayla' : d, t === 'ok' ? 1 : 0); } }; globalThis.DBC.apk(this.upd.apk()); }; return; } this.offline = r.state === 'cevrimdisi';
       await this.load(); await acc; L.card(); L.right(); L.setReady(); if (this.offline) L.status('Çevrimdışı hazır', 1, 'v' + VERSION);
     } catch (e) { console.error(e); L.status('Başlatılamadı: ' + (e.message || e), 0); const p = L.e.play; p.disabled = false; p.firstChild.textContent = 'Yeniden dene'; p.onclick = () => location.reload(); }
   }
@@ -63,7 +63,7 @@ class App {
   }
   // --- Oturum
   key() { return this.acc.user ? 'dbc_k_' + this.acc.user.id : 'dbc_k_misafir'; }
-  async session() { if (this.acc.tok) { try { await this.acc.me(); } catch { } this.pickChar(); } else { try { await this.acc.api('/durum', undefined, 6000); } catch { } } this.launcher.net(); }
+  async session() { if (this.acc.tok) { try { await this.acc.me(); } catch { } this.pickChar(); } else { try { await this.acc.api('/durum', undefined, 6000); } catch { } } if (!this.acc.user && !this.acc.tok && !this.char && J('dbc_k_misafir', null)) { this.launcher.guest = true; this.char = J('dbc_k_misafir', null); this.sa?.set(this.char.look, {}); } this.launcher.net(); }
   pickChar() { const l = J(this.key(), null), s = this.acc.char; this.char = l && s ? (l.ts || 0) > (s.ts || 0) ? l : s : l || s || null; if (this.char && this.acc.user) this.char.name = this.acc.user.ad; if (this.char && this.sa) this.sa.set(this.char.look, {}); }
   async afterLogin() { this.pickChar(); if (!this.char && this.keepGuest) { const m = J('dbc_k_misafir', null); if (m) { this.char = { ...m, name: this.acc.user.ad, pos: null, bed: null }; this.persist(this.char); } } this.keepGuest = false; if (this.char && this.sa) this.sa.set(this.char.look, {}); this.launcher.card(); this.launcher.right(); this.launcher.net(); this.acc.poll().then(() => this.launcher.right()).catch(() => { }); if (!this.char && this.game) this.create(); }
   guest() { this.char = J('dbc_k_misafir', null); if (!this.char) { if (this.game) this.create(); } else { this.sa?.set(this.char.look, {}); this.launcher.card(); this.launcher.right(); } }

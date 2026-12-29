@@ -1,5 +1,5 @@
 // Oyun verisi: eşya, tarif, yaratık, boss, köken, yetenek, görev. Saf veri; testler doğrudan okur.
-export const VERSION = '0.1.0';
+export const VERSION = '0.1';
 const I = {}, it = (id, ad, m, k, o = {}) => (I[id] = { id, ad, m, k, st: o.st ?? (k === 'mat' || k === 'food' || k === 'place' ? 99 : k === 'potion' ? 20 : 1), ...o });
 it('odun', 'Odun', 'i_odun', 'mat', { d: 'Her yapının ilk adımı.' }); it('tas', 'Taş', 'i_tas', 'mat', { d: 'Sert, soğuk, güvenilir.' }); it('lif', 'Lif', 'i_lif', 'mat', { d: 'Bükülünce ip, dokununca kumaş.' }); it('recine', 'Reçine', 'i_recine', 'mat', { d: 'Yapışkan ve yanıcı.' }); it('komur', 'Kömür', 'i_komur', 'mat', { d: 'Fırını besler.' });
 it('cevherB', 'Bakır Cevheri', 'i_cevherB', 'mat', { d: 'Fırında eritilir.' }); it('cevherD', 'Demir Cevheri', 'i_cevherD', 'mat', { d: 'Fırında eritilir.' }); it('kulceB', 'Bakır Külçe', 'i_kulceB', 'mat'); it('kulceD', 'Demir Külçe', 'i_kulceD', 'mat'); it('kulceP', 'Prizma Külçe', 'i_kulceP', 'mat', { d: 'Üç boyutu birden taşıyan alaşım.', ra: 2 });

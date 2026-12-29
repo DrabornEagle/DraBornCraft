@@ -1,0 +1,45 @@
+import groovy.json.JsonSlurper
+
+plugins { id 'com.android.application' }
+
+def surum = new JsonSlurper().parse(file('../../version.json'))
+def imza = new Properties()
+def imzaDosyasi = file('../keystore.properties')
+if (imzaDosyasi.exists()) imzaDosyasi.withInputStream { imza.load(it) }
+def anahtar = { String ad, String ortam -> imza[ad] ?: System.getenv(ortam) }
+
+android {
+    namespace 'com.draborneagle.craft'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.draborneagle.craft'
+        minSdk 26
+        targetSdk 36
+        versionCode surum.code as int
+        versionName surum.version as String
+    }
+    buildFeatures { buildConfig true }
+    // Oyun dosyaları doğrudan derlenmiş dist klasöründen gelir
+    sourceSets { main { assets.srcDirs = ['../../dist'] } }
+    signingConfigs {
+        if (anahtar('storeFile', 'DBC_KEYSTORE')) surumlu {
+            storeFile file(anahtar('storeFile', 'DBC_KEYSTORE'))
+            storePassword anahtar('storePassword', 'DBC_KEYSTORE_PASSWORD')
+            keyAlias anahtar('keyAlias', 'DBC_KEY_ALIAS')
+            keyPassword anahtar('keyPassword', 'DBC_KEY_PASSWORD')
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.findByName('surumlu') }
+        debug { applicationIdSuffix '.deneme' }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    androidResources { noCompress 'bin', 'mp3', 'webp', 'woff2' }
+    lint { abortOnError true }
+    dependenciesInfo { includeInApk false }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20250517'
+}

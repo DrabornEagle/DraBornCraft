@@ -4,6 +4,7 @@ const root = path.resolve(import.meta.dirname, '../..'), sha = f => createHash('
 const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
 export const list = (d, skip) => walk(d).map(f => path.relative(d, f).split(path.sep).join('/')).filter(p => !skip.includes(p) && !p.endsWith('.map')).sort().map(p => ({ p, h: sha(path.join(d, p)), s: fs.statSync(path.join(d, p)).size }));
 const V = JSON.parse(fs.readFileSync(path.join(root, 'version.json')));
+const kod = /VERSION = '([^']+)'/.exec(fs.readFileSync(path.join(root, 'client/src/game/data.js'), 'utf8'))[1]; if (kod !== V.version) throw new Error(`version.json ${V.version}, data.js ${kod}`);
 export function make(dist = path.join(root, 'dist')) {
   const files = list(dist, ['manifest.json']), mf = path.join(dist, 'manifest.json');
   const build = process.env.DBC_BUILD || new Date().toISOString().slice(0, 16); const m = { version: V.version, build, minShell: V.minShell, apk: V.apk, news: JSON.parse(fs.readFileSync(path.join(root, 'haberler.json'))), files };

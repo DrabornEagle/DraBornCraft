@@ -34,7 +34,7 @@ vec3 dbcFog(vec3 col,vec3 wp){
 }`;
 
 // Kamera ile oyuncu arasına giren doğayı eriterek açar.
-const CUT = `if(uToCam.w>.01){vec3 cv=vWPos-uFocus;float al=dot(cv,uToCam.xyz);float pr=length(cv-uToCam.xyz*al);float cw=uToCam.w*(1.+max(al,0.)*.5*step(uToCam.w,1.));float k=smoothstep(cw,cw*.5,pr)*smoothstep(.5,1.6,al);if(uToCam.w<1.)k=max(k,smoothstep(4.4,2.6,distance(vWPos,cameraPosition)));if(k>.0&&h12(floor(gl_FragCoord.xy)+.5)<k*1.05)discard;}`;
+const CUT = w => `if(uToCam.w>.01){vec3 cv=vWPos-uFocus;float al=dot(cv,uToCam.xyz);float pr=length(cv-uToCam.xyz*al);float cw=uToCam.w*(1.+max(al,0.)*.5*step(uToCam.w,1.)+${(w - 1).toFixed(2)}*step(1.,uToCam.w));float k=smoothstep(cw,cw*.5,pr)*smoothstep(.5,1.6,al);if(uToCam.w<1.)k=max(k,smoothstep(4.4,2.6,distance(vWPos,cameraPosition)));if(k>.0&&h12(floor(gl_FragCoord.xy)+.5)<k*1.05)discard;}`;
 // Standart bir three malzemesine DraBornCraft sisini ve ek kodu bağlar.
 export function patch(mat, o = {}) {
   const uni = o.uniforms || {};
@@ -54,7 +54,7 @@ export function patch(mat, o = {}) {
         vWPos=(modelMatrix*dbcW).xyz;${o.vEnd || ''}`);
     let f = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;uniform float uTime,uFlat,uWet,uSnow,uNight;uniform vec3 uFocus,uSunCol;uniform vec4 uToCam;${NOISE}${FOG_PARS}${o.fPars || ''}`)
-      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${o.cut ? CUT : ''}${o.fStart || ''}`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${o.cut ? CUT(o.cut) : ''}${o.fStart || ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${o.fColor || ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.fNormal || ''}`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${o.fAO || ''}`)
