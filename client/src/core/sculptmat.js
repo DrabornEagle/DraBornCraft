@@ -11,7 +11,7 @@ export function sculptMaterial(o = {}) {
   };
   M.userData.u = uni;
   return patch(M, {
-    key: 'sculpt' + (o.key || ''), uniforms: uni,
+    key: 'sculpt' + (o.key || ''), uniforms: uni, cut: o.cut,
     vPars: 'attribute vec4 aCol,aMat;varying vec4 vC,vM;varying vec3 vRest,vRestN;' + (o.vPars || ''),
     vBegin: 'vC=aCol;vM=aMat;vRest=position;vRestN=normal;' + (o.vBegin || ''),
     vEnd: o.vEnd || '',

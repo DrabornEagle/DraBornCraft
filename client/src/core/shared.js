@@ -7,7 +7,7 @@ export const U = {
   uFogCol: { value: new THREE.Color('#9fc4c8') }, uFogSun: { value: new THREE.Color('#ffd9a0') }, uFogRange: { value: new THREE.Vector4(30, 520, 0, 40) },
   uSunDir: { value: new THREE.Vector3(.4, .7, .3).normalize() }, uSunCol: { value: new THREE.Color(1, 1, 1) },
   uWet: { value: 0 }, uSnow: { value: 0 }, uDetail: { value: null }, uDetailN: { value: null }, uDetailOn: { value: 0 },
-  uNight: { value: 0 }, uFade: { value: new THREE.Vector4(0, 0, 0, 0) }
+  uNight: { value: 0 }, uToCam: { value: new THREE.Vector4(0, 1, 0, 0) }
 };
 
 const NOISE = `
@@ -33,6 +33,8 @@ vec3 dbcFog(vec3 col,vec3 wp){
  return mix(col,mix(uFogCol,uFogSun,s*.75),f);
 }`;
 
+// Kamera ile oyuncu arasına giren doğayı eriterek açar.
+const CUT = `if(uToCam.w>.01){vec3 cv=vWPos-uFocus;float al=dot(cv,uToCam.xyz);float pr=length(cv-uToCam.xyz*al);float k=smoothstep(uToCam.w,uToCam.w*.45,pr)*smoothstep(.5,1.6,al);if(k>.0&&h12(floor(gl_FragCoord.xy)+.5)<k*1.05)discard;}`;
 // Standart bir three malzemesine DraBornCraft sisini ve ek kodu bağlar.
 export function patch(mat, o = {}) {
   const uni = o.uniforms || {};
@@ -51,8 +53,8 @@ export function patch(mat, o = {}) {
         #endif
         vWPos=(modelMatrix*dbcW).xyz;${o.vEnd || ''}`);
     let f = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;uniform float uTime,uFlat,uWet,uSnow,uNight;uniform vec3 uFocus,uSunCol;${NOISE}${FOG_PARS}${o.fPars || ''}`)
-      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${o.fStart || ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vWPos;uniform float uTime,uFlat,uWet,uSnow,uNight;uniform vec3 uFocus,uSunCol;uniform vec4 uToCam;${NOISE}${FOG_PARS}${o.fPars || ''}`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${o.cut ? CUT : ''}${o.fStart || ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${o.fColor || ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.fNormal || ''}`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${o.fAO || ''}`)
@@ -62,6 +64,6 @@ export function patch(mat, o = {}) {
     if (o.fEmis) f = f.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${o.fEmis}`);
     sh.fragmentShader = f; o.after?.(sh);
   };
-  mat.customProgramCacheKey = () => 'dbc' + (o.key || '') + (mat.userData.key || '');
+  mat.customProgramCacheKey = () => 'dbc' + (o.key || '') + (o.cut ? 'c' : '') + (mat.userData.key || '');
   return mat;
 }

@@ -1,0 +1,11 @@
+// Geliştirme sayfası: dünyanın istenen noktasını istenen boyut görünümünde çizer.
+import * as THREE from 'three';
+import { Engine } from '../src/core/engine.js'; import { DimCam } from '../src/core/dimcam.js'; import { A, loadCore, loadTextureSet } from '../src/core/assets.js'; import { U } from '../src/core/shared.js';
+import { Terrain } from '../src/world/terrain.js'; import { Sky, makeEnv } from '../src/world/sky.js'; import { Props } from '../src/world/props.js'; import { Grass } from '../src/world/grass.js';
+const P = new URLSearchParams(location.search), n = (k, d) => P.has(k) ? +P.get(k) : d; A.base = '../assets/'; if (!P.has('real')) A.base = '/assets/';
+const eng = new Engine(document.querySelector('canvas'), P.get('q') || 'yuksek'); const t0 = performance.now(); await loadCore(); await loadTextureSet(eng.r); console.info('yük', performance.now() - t0 | 0);
+const s = eng.scene, T = new Terrain(A.world, eng.q), sky = new Sky(s, A.world); s.add(T.group); const pr = new Props(A.world, eng, s); pr.bakeImpostors(eng.r); const gr = new Grass(A.world, eng, s); s.environment = makeEnv(eng.r); s.environmentIntensity = .35;
+const dc = new DimCam(), x = n('x', 70), z = n('z', 728), f = new THREE.Vector3(x, A.world.height(x, z) + 1.3 + n('up', 0), z); dc.pref = dc.mode = P.get('m') || '3d'; dc.t = 1; const { MODES } = await import('../src/core/dimcam.js'), M = MODES[dc.mode]; dc.p = { fov: M.fov, H: M.H, flat: M.flat }; dc.yaw = n('yaw', 0); dc.pitch = P.has('pitch') ? n('pitch', 0) : M.pitch; dc.zoom = n('zoom', 1); dc.snap = true; sky.time = n('t', .36); sky.freeze = true;
+for (let i = 0; i < 7; i++) sky.mix[i] = A.world.weight(i, x, z); U.uTime.value = 12;
+for (let i = 0; i < n('f', 3); i++) { eng.resize(); dc.snap = true; dc.update(.016, f, eng.w / eng.h); sky.update(.016, eng, dc); eng.setShadow(dc.focus, 48); T.update(dc.cam, dc.focus); T.setRibbon(dc.p.flat, dc.focus, dc.right, dc.fwd.clone().negate(), 1.1); pr.update(dc.cam, dc.focus, .016); gr.update(); eng.fxu.uInk.value = dc.p.flat * .8; eng.fxu.uShift.value = n('shift', 0); eng.fxu.uTilt.value = dc.mode === '25d' ? 1 : 0; eng.render(s, dc.cam); await new Promise(r => requestAnimationFrame(r)); }
+console.info(JSON.stringify(eng.stat), T.count, pr.impCount); document.title = 'ready';
