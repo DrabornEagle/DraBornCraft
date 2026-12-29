@@ -1,0 +1,12 @@
+node_modules/
+*.keystore
+*.jks
+keystore.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+tools/cache/
+__pycache__/
+.wrangler/
+.dev.vars
