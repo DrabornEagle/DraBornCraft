@@ -186,4 +186,4 @@ export class Fog {
   at(x, z) { const a = cl(Math.floor((x + 1024) / 32), 0, 63), b = cl(Math.floor((z + 1024) / 32), 0, 63); return this.a[b * 64 + a]; }
   pct() { let n = 0; for (const v of this.a) n += v; return n / 3000; }
 }
-Object.assign(Game, { Mob, MK });
+Object.assign(Game, { Mob, MK, PT, REC, ITEMS });

@@ -33,7 +33,7 @@ export class Fx {
   shot(o) { // mermi: {x,y,z,vx,vy,vz,r,c,life,g,home,onHit(p),test}
     const m = new THREE.Mesh(this._sg ||= new THREE.IcosahedronGeometry(1, 2), new THREE.MeshBasicMaterial({ color: Cc.set(o.c || '#4dffd8').clone().multiplyScalar(o.k || 3) })); if (o.model) { const g = A.models.geometry(o.model); m.geometry = g; m.material = this.modelMat(o.model); } m.scale.setScalar(o.vr || o.r || .25); m.position.set(o.x, o.y, o.z); this.scene.add(m); const p = { ...o, m, t: 0, life: o.life || 4 }; this.proj.push(p); return p;
   }
-  modelMat(n) { return (this._mm ||= {})[n] ||= sculptMaterial({ detail: A.models.geometry(n).userData.detail, glowK: 1.4 }); }
+  modelMat(n) { return (this._mm ||= {})[n] ||= sculptMaterial({ detail: A.models.geometry(n).userData.detail, glowK: 1.4, cut: 1 }); }
   // Dünyadan sökülen ağaç/kaya: to() her an hedefi verir; yoksa balistik uçar.
   fling(o) { const g = A.models.geometry(o.model), m = new THREE.Mesh(g, this.modelMat(o.model)); m.castShadow = true; m.position.set(o.x, o.y, o.z); m.scale.setScalar(o.s || 1); m.rotation.y = o.r || 0; this.scene.add(m); const f = { m, t: 0, dur: o.dur || 1.4, x: o.x, y: o.y, z: o.z, s: o.s || 1, w: new THREE.Vector3(rnd(3), rnd(3), rnd(3)), vx: 0, vy: 0, vz: 0, ...o }; f.m = m; this.fly.push(f); return f; }
   topple(p, dirx, dirz, T) { const f = this.fling({ model: T.m, x: p.x, y: p.y, z: p.z, s: p.s, r: p.r, dur: 1.5 }); f.top = 1; f.ax = new THREE.Vector3(dirz, 0, -dirx).normalize(); f.q0 = f.m.quaternion.clone(); if (T.leaf !== undefined) { const s = this.g.props.sets[p.t]; const l = new THREE.Mesh(s.ln.geometry, s.ln.material); f.m.add(l); } }
