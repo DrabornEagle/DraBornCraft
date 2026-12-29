@@ -93,7 +93,7 @@ jobs:
           A="$ANDROID_HOME/platform-tools/adb"
           timeout 90 "$A" wait-for-device || { tail -40 "$RUNNER_TEMP/emu.log"; ls -la "$ANDROID_AVD_HOME"; exit 1; }
           for i in $(seq 1 90); do [[ "$("$A" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]] && break; sleep 3; done
-          "$A" shell 'getprop sys.boot_completed; wm size 1600x720; wm density 280; settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0'
+          "$A" shell 'getprop sys.boot_completed; wm size 800x360; wm density 160; settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0'
       - name: Oyna
         env:
           OUT: android-kare

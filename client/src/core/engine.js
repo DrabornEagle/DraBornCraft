@@ -11,6 +11,7 @@ const VS = 'varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(
 export class Engine {
   constructor(canvas, tier = 'orta') {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false, preserveDrawingBuffer: false }); r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.info.autoReset = false;
+    this.r.debug.checkShaderErrors = !!import.meta.env?.DEV;
     this.canvas = canvas; this.scene = new THREE.Scene(); this.tier = tier; this.q = { ...TIERS[tier] }; this.scale = 1;
     this.sun = new THREE.DirectionalLight('#fff', 3); this.sun.castShadow = true; this.sun.shadow.bias = -.0004; this.sun.shadow.normalBias = .045; this.scene.add(this.sun, this.sun.target); this.hemi = new THREE.HemisphereLight('#bfe4ee', '#6b6a4a', 1.2); this.scene.add(this.hemi);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); this.tri = new THREE.Mesh(g); this.tri.frustumCulled = false; this.qs = new THREE.Scene(); this.qs.add(this.tri); this.qc = new THREE.Camera();
@@ -52,6 +53,13 @@ export class Engine {
     this.aoT = new THREE.WebGLRenderTarget(W >> 1, H >> 1, { depthBuffer: false }); this.rayT = new THREE.WebGLRenderTarget(W >> 2, H >> 2, o); this.W = W; this.H = H;
   }
   pass(m, target) { this.tri.material = m; this.r.setRenderTarget(target); this.r.render(this.qs, this.qc); }
+  // Gölgelendiricileri ilk kareden önce sırayla hazırla: tek seferde derlenirse zayıf telefonda ekran saniyelerce donuyor
+  async warm(scene, cam, onP) {
+    const r = this.r, par = r.getContext().getExtension('KHR_parallel_shader_compile'), nefes = () => new Promise(k => setTimeout(k, 0)), T0 = performance.now(), seen = new Set(), list = [], all = [];
+    scene.traverse(o => { if (o.material && !Array.isArray(o.material)) { const k = [o.material.uuid, o.isInstancedMesh, o.isSkinnedMesh, !!o.instanceColor, Object.keys(o.geometry.attributes)].join(); if (!seen.has(k)) { seen.add(k); list.push([o, scene, this.rt]); } } }); for (const m of [this.mDown, this.mUp, this.mAO, this.mRay, this.mOut]) if (m) list.push([new THREE.Mesh(this.tri.geometry, m), this.qs, m === this.mOut ? null : this.rt]);
+    let t = performance.now(); const bitti = n => onP?.(n / list.length); for (const [i, [o, s, rt]] of list.entries()) { r.setRenderTarget(rt); r.compile(o, s === scene ? cam : this.qc, s); const p = r.properties.get(o.material).currentProgram; if (p) { all.push(p); if (!par) p.getUniforms(); } if (performance.now() - t > 24) { if (!par) bitti(i + 1); await nefes(); t = performance.now(); } }
+    if (par) for (let n = 0; n < all.length && performance.now() - T0 < 45000;) { n = all.filter(p => p.isReady()).length; bitti(n); if (n < all.length) await new Promise(k => setTimeout(k, 30)); } r.setRenderTarget(null);
+  }
   setShadow(focus, r) { const c = this.sun.shadow.camera, t = 2 * r / this.q.shadow; if (c.right !== r) { c.left = c.bottom = -r; c.right = c.top = r; c.near = 1; c.far = 420; c.updateProjectionMatrix(); } const d = U.uSunDir.value; this.sun.target.position.copy(focus); this.sun.position.copy(focus).addScaledVector(d, 210); this.sun.updateMatrixWorld(); this.sun.target.updateMatrixWorld();
     // Gölge titremesin: ışık uzayında piksel ızgarasına oturt.
     const m = this._sm ||= new THREE.Matrix4(), v = this._sv ||= new THREE.Vector3(), im = this._si ||= new THREE.Matrix4(); m.lookAt(this.sun.position, focus, THREE.Object3D.DEFAULT_UP); im.copy(m).invert(); v.copy(focus).applyMatrix4(im); const x = Math.round(v.x / t) * t - v.x, y = Math.round(v.y / t) * t - v.y; v.set(x, y, 0).applyMatrix4(m); this.sun.position.add(v); this.sun.target.position.add(v); }
