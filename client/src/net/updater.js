@@ -11,7 +11,9 @@ export async function fetchFiles(list, urlOf, put, onP) { // 4 koşut indirme, d
 export const mime = p => ({ html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', mp3: 'audio/mpeg', woff2: 'font/woff2', bin: 'application/octet-stream', webmanifest: 'application/manifest+json' })[p.split('.').pop()] || 'application/octet-stream';
 export class Updater {
   constructor() { this.local = null; this.remote = null; this.dev = location.port === '5199'; if (N) globalThis.__dbc = (t, d) => this.onNat?.(t, d); }
-  async init() { if (this.dev) return; try { this.local = await get('./manifest.json', 4000); } catch { } if (!N && 'serviceWorker' in navigator && isSecureContext) { try { await navigator.serviceWorker.register('./sw.js'); } catch { } } }
+  async init() { if (this.dev) return; try { this.local = await get('./manifest.json', 4000); } catch { } if (!N && 'serviceWorker' in navigator && isSecureContext) { try { await navigator.serviceWorker.register('./sw.js'); } catch { }
+    // Site kopyası önbellekteki sürümden yeniyse eski önbelleği bırak
+    if (await this.active()) try { const s = await get('./manifest.json?site=1', 5000); if (newer(s, this.local)) { await (await caches.open(META)).delete('/aktif'); location.reload(); await new Promise(() => { }); } } catch { } } }
   // Sonuç: {state:'guncel'|'yeni'|'cevrimdisi', bytes, files}
   async check() { if (this.dev) return { state: 'guncel' }; try { this.remote = await get(RAW + 'manifest.json?t=' + Math.floor(Date.now() / 6e4)); } catch { return { state: 'cevrimdisi' }; } if (!newer(this.remote, this.local)) return { state: 'guncel' }; const L = diff(this.remote, this.local); if (N && this.remote.minShell > N.shell()) return { state: 'kabuk', apk: this.remote.apk }; return { state: 'yeni', files: L, bytes: L.reduce((a, f) => a + f.s, 0) }; }
   async update(files, onP) {
