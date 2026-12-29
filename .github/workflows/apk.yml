@@ -68,6 +68,7 @@ jobs:
     if: github.ref_type == 'branch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { gpu: [swiftshader_indirect, swangle_indirect] } }
     env:
       IMAJ: system-images;android-35;google_apis;x86_64
       ANDROID_AVD_HOME: /home/runner/avd
@@ -89,7 +90,7 @@ jobs:
           (yes || true) | "$B/sdkmanager" --install emulator platform-tools "$IMAJ" >/dev/null
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$B/avdmanager" create avd -f -n dene -k "$IMAJ" -d pixel_5 >/dev/null
-          nohup "$ANDROID_HOME/emulator/emulator" -avd dene -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 4096 -cores 4 > "$RUNNER_TEMP/emu.log" 2>&1 &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd dene -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu ${{ matrix.gpu }} -memory 4096 -cores 4 > "$RUNNER_TEMP/emu.log" 2>&1 &
           A="$ANDROID_HOME/platform-tools/adb"
           timeout 90 "$A" wait-for-device || { tail -40 "$RUNNER_TEMP/emu.log"; ls -la "$ANDROID_AVD_HOME"; exit 1; }
           for i in $(seq 1 90); do [[ "$("$A" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]] && break; sleep 3; done
@@ -97,8 +98,9 @@ jobs:
       - name: Oyna
         env:
           OUT: android-kare
+          SONDA: 1
         run: node client/dev/android.mjs
       - name: Ekran görüntüleri
         if: always()
         uses: actions/upload-artifact@v4
-        with: { name: android-kare, path: android-kare, if-no-files-found: ignore }
+        with: { name: 'android-kare-${{ matrix.gpu }}', path: android-kare, if-no-files-found: ignore }
